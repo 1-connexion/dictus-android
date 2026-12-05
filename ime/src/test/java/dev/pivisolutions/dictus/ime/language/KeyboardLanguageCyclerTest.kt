@@ -31,6 +31,7 @@ class KeyboardLanguageCyclerTest {
         assertEquals(SupportedLanguage.ENGLISH, cycleKeyboardLanguage(store))
         assertEquals(SupportedLanguage.SPANISH, cycleKeyboardLanguage(store))
         assertEquals(SupportedLanguage.GERMAN, cycleKeyboardLanguage(store))
+        assertEquals(SupportedLanguage.RUSSIAN, cycleKeyboardLanguage(store))
         assertEquals(SupportedLanguage.FRENCH, cycleKeyboardLanguage(store))
 
         val persisted = store.data.first()
@@ -49,7 +50,7 @@ class KeyboardLanguageCyclerTest {
             preferences[PreferenceKeys.HAS_COMPLETED_ONBOARDING] = true
         }
         val seen = mutableListOf<Pair<SupportedLanguage, KeyboardLayout>>()
-        repeat(4) {
+        repeat(5) {
             val language = cycleKeyboardLanguage(store)
             val preferences = store.data.first()
             val layout = KeyboardLayoutPreference.activeLayout(preferences)
@@ -62,6 +63,7 @@ class KeyboardLanguageCyclerTest {
                 SupportedLanguage.ENGLISH to KeyboardLayout.QWERTY,
                 SupportedLanguage.SPANISH to KeyboardLayout.QWERTY,
                 SupportedLanguage.GERMAN to KeyboardLayout.QWERTZ,
+                SupportedLanguage.RUSSIAN to KeyboardLayout.JCUKEN,
                 SupportedLanguage.FRENCH to KeyboardLayout.AZERTY,
             ),
             seen,

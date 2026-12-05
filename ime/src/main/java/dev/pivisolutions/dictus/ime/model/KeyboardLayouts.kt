@@ -52,6 +52,22 @@ object KeyboardLayouts {
         row3 = listOf("Y", "X", "C", "V", "B", "N", "M"),
     )
 
+    /**
+     * Russian ЙЦУКЕН as Gboard draws it: 11 columns, digit hints on the first ten keys of the top
+     * row, ё and ъ on long presses of е and ь. Shift and delete take one column each.
+     */
+    val jcukenLetters: List<List<KeyDefinition>> = listOf(
+        listOf("й", "ц", "у", "к", "е", "н", "г", "ш", "щ", "з", "х").mapIndexed { index, letter ->
+            KeyDefinition(label = letter, output = letter, hint = (index + 1).takeIf { it <= 10 }?.let { (it % 10).toString() })
+        },
+        listOf("ф", "ы", "в", "а", "п", "р", "о", "л", "д", "ж", "э")
+            .map { KeyDefinition(label = it, output = it) },
+        listOf(KeyDefinition("\u21E7", type = KeyType.SHIFT)) +
+            listOf("я", "ч", "с", "м", "и", "т", "ь", "б", "ю").map { KeyDefinition(label = it, output = it) } +
+            KeyDefinition("\u232B", type = KeyType.DELETE),
+        gboardBottomRow(layerSwitchLabel = LABEL_NUMBERS, columns = 11),
+    )
+
     private fun gboardLetters(top: List<String>, row3: List<String>): List<List<KeyDefinition>> = listOf(
         top.mapIndexed { index, letter ->
             KeyDefinition(label = letter, output = letter.lowercase(), hint = ((index + 1) % 10).toString())
@@ -109,12 +125,16 @@ object KeyboardLayouts {
      * Gboard's bottom row: page switch 1.5, comma 1 (long press: emoji; on the symbol pages the
      * "1234" key instead takes the place beside it), space 5, period 1, return 1.5.
      */
-    private fun gboardBottomRow(layerSwitchLabel: String, numpad: Boolean = false): List<KeyDefinition> = listOf(
+    private fun gboardBottomRow(
+        layerSwitchLabel: String,
+        numpad: Boolean = false,
+        columns: Int = 10,
+    ): List<KeyDefinition> = listOf(
         KeyDefinition(layerSwitchLabel, type = KeyType.LAYER_SWITCH, widthMultiplier = 1.5f),
         KeyDefinition(",", output = ",", hint = if (numpad) null else EMOJI_HINT,
             accents = if (numpad) null else listOf(EMOJI_HINT)),
     ) + (if (numpad) listOf(KeyDefinition(LABEL_NUMPAD, type = KeyType.LAYER_SWITCH)) else emptyList()) + listOf(
-        KeyDefinition("space", output = " ", type = KeyType.SPACE, widthMultiplier = if (numpad) 4f else 5f),
+        KeyDefinition("space", output = " ", type = KeyType.SPACE, widthMultiplier = if (numpad) 4f else (columns - 5).toFloat()),
         KeyDefinition(".", output = "."),
         KeyDefinition("\u21B5", type = KeyType.RETURN, widthMultiplier = 1.5f),
     )
@@ -148,6 +168,7 @@ object KeyboardLayouts {
         "azerty" -> azertyLetters
         "qwerty" -> qwertyLetters
         "qwertz" -> qwertzLetters
+        "jcuken" -> jcukenLetters
         else -> azertyLetters
     }
 

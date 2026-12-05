@@ -68,7 +68,8 @@ fun KeyRow(
     // Gboard's grid: every row sits on the same 10 columns, so a key is under the one above it.
     // A row of 10 units is laid out on the pitch of key + gap, whatever its spacers and wide keys:
     // a 1.5 key is 1.5 keys plus half a gap wide, a 0.5 spacer is half a key minus half a gap.
-    val onGrid = abs(keys.sumOf { it.widthMultiplier.toDouble() } - 10.0) < 0.01
+    val unitSum = keys.sumOf { it.widthMultiplier.toDouble() }
+    val onGrid = abs(unitSum - 10.0) < 0.01 || abs(unitSum - 11.0) < 0.01
     Row(
         modifier = modifier
             .fillMaxWidth()

@@ -26,7 +26,7 @@ data class KeyboardLanguagePair(val primary: SupportedLanguage, val secondary: S
         fun of(primary: SupportedLanguage): KeyboardLanguagePair? = when (primary) {
             SupportedLanguage.FRENCH -> KeyboardLanguagePair(primary, SupportedLanguage.ENGLISH)
             SupportedLanguage.ENGLISH -> KeyboardLanguagePair(primary, SupportedLanguage.FRENCH)
-            SupportedLanguage.SPANISH, SupportedLanguage.GERMAN -> null
+            SupportedLanguage.SPANISH, SupportedLanguage.GERMAN, SupportedLanguage.RUSSIAN -> null
         }
     }
 }

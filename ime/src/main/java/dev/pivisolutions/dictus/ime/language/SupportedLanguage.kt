@@ -9,6 +9,7 @@ enum class SupportedLanguage(
     ENGLISH("en", englishLanguageProfile),
     SPANISH("es", spanishLanguageProfile),
     GERMAN("de", germanLanguageProfile),
+    RUSSIAN("ru", russianLanguageProfile),
     ;
 
     /** Toolbar order is the canonical registry order and wraps at the end. */
