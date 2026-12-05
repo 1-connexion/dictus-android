@@ -23,7 +23,8 @@ class KeyboardProximityTest {
     /** The model reads the same keys the keyboard draws, for every layout. */
     @Test
     fun `proximity rows match the rendered letter rows`() {
-        KeyboardLayout.entries.forEach { layout ->
+        // JCUKEN is typed with Cyrillic keys and has no native trie layout of its own.
+        KeyboardLayout.entries.filter { it != KeyboardLayout.JCUKEN }.forEach { layout ->
             val rendered = KeyboardLayouts.lettersForLayout(layout.persistedValue).take(3).map { row ->
                 row.filter { it.type == KeyType.CHARACTER }.joinToString("") { it.output }
             }
@@ -56,21 +57,16 @@ class KeyboardProximityTest {
     @Test
     fun `QWERTZ places y and z where the keyboard draws them`() {
         val table = KeyboardProximity.costTable(TrieKeyboardLayout.QWERTZ)
-        val width = 10.0f / 11.0f
-        assertCost(width / 2.5f, table.cost('t', 'z'))
+        assertCost(1.0f / 2.5f, table.cost('t', 'z'))
         assertTrue(table.cost('y', 'x') < 0.5f)
         assertCost(1.0f, table.cost('t', 'y'))
     }
 
     @Test
-    fun `QWERTZ umlaut keys score as near misses against their neighbours`() {
+    fun `QWERTZ has no umlaut keys, as on Gboard`() {
         val table = KeyboardProximity.costTable(TrieKeyboardLayout.QWERTZ)
-        assertEquals(29, table.characters.size)
-        assertTrue(table.cost('ü', 'p') < 0.5f)
-        assertTrue(table.cost('ä', 'ö') < 0.5f)
-        assertTrue(table.cost('ö', 'l') < 0.5f)
-        // A long-press-only letter has no key on QWERTY, so it stays unrelated there.
-        assertCost(1.0f, KeyboardProximity.costTable(TrieKeyboardLayout.QWERTY).cost('ü', 'p'))
+        assertEquals(26, table.characters.size)
+        assertCost(1.0f, table.cost('ü', 'p'))
     }
 
     private fun assertCost(expected: Float, actual: Float) = assertEquals(expected, actual, tolerance)

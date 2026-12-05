@@ -7,4 +7,6 @@ fun KeyboardLayout.toNativeTrieLayout(): TrieKeyboardLayout = when (this) {
     KeyboardLayout.AZERTY -> TrieKeyboardLayout.AZERTY
     KeyboardLayout.QWERTY -> TrieKeyboardLayout.QWERTY
     KeyboardLayout.QWERTZ -> TrieKeyboardLayout.QWERTZ
+    // No Cyrillic proximity model and no Russian dictionary: the Latin one is never consulted.
+    KeyboardLayout.JCUKEN -> TrieKeyboardLayout.QWERTY
 }

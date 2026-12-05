@@ -112,6 +112,13 @@ data class ReturnKeyStyle(
                 ReturnKeyRole.DONE to "Fertig",
                 ReturnKeyRole.NEXT to "Weiter",
             ),
+            SupportedLanguage.RUSSIAN to mapOf(
+                ReturnKeyRole.SEND to "отправить",
+                ReturnKeyRole.GO to "перейти",
+                ReturnKeyRole.SEARCH to "найти",
+                ReturnKeyRole.DONE to "готово",
+                ReturnKeyRole.NEXT to "далее",
+            ),
         )
     }
 }

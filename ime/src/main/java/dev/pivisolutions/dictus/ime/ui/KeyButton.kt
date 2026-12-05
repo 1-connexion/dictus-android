@@ -44,9 +44,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -76,6 +81,12 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import timber.log.Timber
+
+/** Between two language codes on the space bar ("DE • EN • ES"). */
+internal const val SPACE_LANGUAGE_SEPARATOR = " \u2022 "
+
+/** Horizontal travel of a held space bar for one language step (Gboard-style language swipe). */
+private val LANGUAGE_SWIPE_STEP = 72.dp
 
 /** Room kept between the accent popup and each screen edge. */
 private val ACCENT_POPUP_SCREEN_INSET = 4.dp
@@ -159,6 +170,7 @@ fun KeyButton(
     labelsVisible: Boolean = true,
     onTrackpadActiveChange: (Boolean) -> Unit = {},
     onTrackpadMove: (Int) -> Unit = {},
+    onLanguageSwipe: (Int) -> Unit = {},
     touchArea: KeyTouchArea = KeyTouchArea.NONE,
     returnKeyRole: ReturnKeyRole = ReturnKeyRole.NEWLINE,
     onSwipedWord: (readings: List<String>) -> Unit = {},
@@ -251,6 +263,7 @@ fun KeyButton(
     val currentOnSound = rememberUpdatedState(onSound)
     val currentOnTrackpadActiveChange = rememberUpdatedState(onTrackpadActiveChange)
     val currentOnTrackpadMove = rememberUpdatedState(onTrackpadMove)
+    val currentOnLanguageSwipe = rememberUpdatedState(onLanguageSwipe)
     val currentKeyTouches = rememberUpdatedState(keyTouches)
     val currentSwipeTyping = rememberUpdatedState(swipeTyping)
     val currentSwipeTrail = rememberUpdatedState(LocalSwipeTrail.current)
@@ -334,7 +347,7 @@ fun KeyButton(
                                 BackspaceDeletion.CHARACTER -> currentOnPress.value()
                                 BackspaceDeletion.WORD -> currentOnDeleteWord.value()
                             }
-                            delay(BackspaceRepeatPolicy.REPEAT_INTERVAL_MS)
+                            delay(BackspaceRepeatPolicy.intervalAfter(deletionCommandIndex))
                         }
                     }
 
@@ -387,11 +400,16 @@ fun KeyButton(
                             ?: return@awaitPointerEventScope
 
                         var latestPositionX = pointer.position.x
+                        val downX = pointer.position.x
                         var trackpadActive = false
+                        var languageSwipeActive = false
                         var released = false
                         var tapSucceeded = !pointer.isConsumed
                         var shouldCommitSpace = false
                         val motion = TrackpadMotionAccumulator(8.dp.toPx())
+                        // Gboard: a held space switches language by swiping, a quick drag moves the cursor.
+                        val languageMotion = TrackpadMotionAccumulator(LANGUAGE_SWIPE_STEP.toPx())
+                        val dragSlopPx = 12.dp.toPx()
 
                         isPressed = true
                         HapticHelper.performKeyHaptic(view)
@@ -399,10 +417,11 @@ fun KeyButton(
 
                         val activationJob = launch {
                             delay(300L)
-                            motion.start(latestPositionX)
-                            trackpadActive = true
-                            currentOnTrackpadActiveChange.value(true)
-                            HapticHelper.performMicHaptic(view)
+                            if (!trackpadActive) {
+                                languageMotion.start(latestPositionX)
+                                languageSwipeActive = true
+                                HapticHelper.performMicHaptic(view)
+                            }
                         }
 
                         try {
@@ -411,10 +430,26 @@ fun KeyButton(
                                 val trackedPointer = event.changes.firstOrNull { it.id == pointer.id }
                                 if (trackedPointer != null) {
                                     latestPositionX = trackedPointer.position.x
-                                    if (trackedPointer.isConsumed && !trackpadActive) {
+                                    if (trackedPointer.isConsumed && !trackpadActive && !languageSwipeActive) {
                                         tapSucceeded = false
                                         released = true
                                     } else {
+                                        if (!trackpadActive && !languageSwipeActive &&
+                                            abs(latestPositionX - downX) > dragSlopPx
+                                        ) {
+                                            activationJob.cancel()
+                                            motion.start(latestPositionX)
+                                            trackpadActive = true
+                                            currentOnTrackpadActiveChange.value(true)
+                                            HapticHelper.performMicHaptic(view)
+                                        }
+                                        if (languageSwipeActive) {
+                                            val languageSteps = languageMotion.moveTo(latestPositionX)
+                                            if (languageSteps != 0) {
+                                                currentOnLanguageSwipe.value(languageSteps)
+                                                HapticHelper.performKeyHaptic(view)
+                                            }
+                                        }
                                         if (trackpadActive) {
                                             val steps = motion.moveTo(latestPositionX)
                                             if (steps != 0) {
@@ -433,7 +468,7 @@ fun KeyButton(
                                     }
                                 }
                             }
-                            shouldCommitSpace = !trackpadActive && tapSucceeded
+                            shouldCommitSpace = !trackpadActive && !languageSwipeActive && tapSucceeded
                         } finally {
                             activationJob.cancel()
                             isPressed = false
@@ -482,6 +517,8 @@ fun KeyButton(
                             if (supportsAccentPopup) {
                                 delay(400L)
                                 showAccentPopup = true
+                                // Gboard: the first option is selected until the finger moves.
+                                highlightedAccentIndex = 0
                             }
                         }
                         // Positions are in the touch area's frame, placement in the drawn key's (#413).
@@ -518,10 +555,10 @@ fun KeyButton(
                                     // picked no accent: the held letter is typed, as iOS (#443).
                                     val onOwnKey = iosTypingFixes && position.y >= 0f &&
                                         position.x >= 0f && position.x < size.width
-                                    highlightedAccentIndex = if (accentTrackingActive && !onOwnKey) {
-                                        currentResolveAccentIndex.value(position.x)
-                                    } else {
-                                        null
+                                    highlightedAccentIndex = when {
+                                        !accentTrackingActive -> 0
+                                        onOwnKey -> null
+                                        else -> currentResolveAccentIndex.value(position.x)
                                     }
                                 }
 
@@ -625,12 +662,43 @@ fun KeyButton(
                 modifier = Modifier.size(22.dp).alpha(labelAlpha),
             )
         } else {
+            val spaceActive = key.hint.takeIf { key.type == KeyType.SPACE }
+            val keyText = LocalDictusColors.current.keyText
             Text(
-                text = displayLabel,
-                color = LocalDictusColors.current.keyText,
+                text = if (spaceActive != null) {
+                    // "DE • EN • ES": the active language in full colour and bold, the others dimmed.
+                    buildAnnotatedString {
+                        displayLabel.split(SPACE_LANGUAGE_SEPARATOR).forEachIndexed { index, code ->
+                            if (index > 0) withStyle(SpanStyle(color = keyText.copy(alpha = 0.5f))) { append(SPACE_LANGUAGE_SEPARATOR) }
+                            if (code == spaceActive) {
+                                withStyle(SpanStyle(color = keyText, fontWeight = FontWeight.Bold)) { append(code) }
+                            } else {
+                                withStyle(SpanStyle(color = keyText.copy(alpha = 0.5f))) { append(code) }
+                            }
+                        }
+                    }
+                } else {
+                    AnnotatedString(displayLabel)
+                },
+                color = keyText,
                 fontSize = fontSize,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.alpha(labelAlpha),
+                modifier = Modifier
+                    .alpha(labelAlpha)
+                    .semantics { key.description?.let { contentDescription = it } },
+            )
+        }
+
+        // Gboard's corner hint (digit on the top row, emoji on the comma key)
+        key.hint?.takeIf { key.type != KeyType.SPACE }?.let { hint ->
+            Text(
+                text = hint,
+                color = LocalDictusColors.current.keyText.copy(alpha = 0.7f),
+                fontSize = 11.sp,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 2.dp, end = 5.dp)
+                    .alpha(labelAlpha),
             )
         }
 

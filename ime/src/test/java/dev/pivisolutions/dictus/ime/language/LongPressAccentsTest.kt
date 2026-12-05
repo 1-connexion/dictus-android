@@ -46,17 +46,14 @@ class LongPressAccentsTest {
     }
 
     @Test
-    fun `German on QWERTZ does not repeat the letters it has keys for`() {
-        assertEquals(
-            listOf("à", "á", "â", "æ", "ã", "å", "ā"),
-            held(germanLanguageProfile, KeyboardLayout.QWERTZ, 'a'),
-        )
+    fun `German on QWERTZ holds the umlaut first, as Gboard does`() {
+        assertEquals("ä", held(germanLanguageProfile, KeyboardLayout.QWERTZ, 'a')?.first())
         assertEquals(listOf("ß", "ś", "š"), held(germanLanguageProfile, KeyboardLayout.QWERTZ, 's'))
     }
 
     @Test
     fun `German without its umlaut keys holds each one first on its base letter`() {
-        listOf(KeyboardLayout.QWERTY, KeyboardLayout.AZERTY).forEach { layout ->
+        listOf(KeyboardLayout.QWERTY, KeyboardLayout.AZERTY, KeyboardLayout.QWERTZ).forEach { layout ->
             assertEquals(layout.name, "ä", held(germanLanguageProfile, layout, 'a')?.first())
             assertEquals(layout.name, "ö", held(germanLanguageProfile, layout, 'o')?.first())
             assertEquals(

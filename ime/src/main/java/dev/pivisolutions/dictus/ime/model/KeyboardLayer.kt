@@ -11,4 +11,5 @@ enum class KeyboardLayer {
     LETTERS,
     NUMBERS,
     SYMBOLS,
+    NUMPAD,
 }

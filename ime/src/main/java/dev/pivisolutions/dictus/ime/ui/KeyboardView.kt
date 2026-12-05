@@ -46,6 +46,7 @@ fun KeyboardView(
     labelsVisible: Boolean = true,
     onTrackpadActiveChange: (Boolean) -> Unit = {},
     onTrackpadMove: (Int) -> Unit = {},
+    onLanguageSwipe: (Int) -> Unit = {},
     frenchAdaptiveKeyState: FrenchAdaptiveKey.State = FrenchAdaptiveKey.DEFAULT,
     onFrenchAdaptiveVariant: (String) -> Unit = {},
     returnKeyStyle: ReturnKeyStyle = ReturnKeyStyle.NEWLINE,
@@ -56,12 +57,29 @@ fun KeyboardView(
         KeyboardLayer.LETTERS -> KeyboardLayouts.lettersForLayout(layout)
         KeyboardLayer.NUMBERS -> KeyboardLayouts.numbersRows
         KeyboardLayer.SYMBOLS -> KeyboardLayouts.symbolsRows
+        KeyboardLayer.NUMPAD -> KeyboardLayouts.numpadRows
     }
-    val rows = KeyboardLayouts.localizeUtilityLabels(
+    val localized = KeyboardLayouts.localizeUtilityLabels(
         baseRows,
         languageProfile.spaceLabel,
         returnKeyStyle.label(SupportedLanguage.fromCodeOrDefault(languageProfile.code)),
     )
+    // Gboard: the space bar lists the keyboard's languages, the active one stands out. The bar
+    // keeps its spoken label for accessibility; swiping it switches language.
+    val languageCodes = remember { SupportedLanguage.entries.map { it.profile.shortCode } }
+    val rows = localized.map { row ->
+        row.map { key ->
+            if (key.type == KeyType.SPACE) {
+                key.copy(
+                    label = languageCodes.joinToString(SPACE_LANGUAGE_SEPARATOR),
+                    hint = languageProfile.shortCode,
+                    description = key.label,
+                )
+            } else {
+                key
+            }
+        }
+    }
 
     val longPressAccents = remember(languageProfile, layout) {
         LongPressAccents.mappings(
@@ -86,12 +104,20 @@ fun KeyboardView(
                 onDeleteWord = onDeleteWord,
                 onDeleteSwipeMove = onDeleteSwipeMove,
                 onDeleteSwipeEnd = onDeleteSwipeEnd,
-                onAccentSelected = onAccentSelected,
+                onAccentSelected = { accent ->
+                    // The emoji hint on the comma key opens the emoji picker instead of typing.
+                    if (accent == KeyboardLayouts.EMOJI_HINT) {
+                        onKeyPress(KeyDefinition(accent, type = KeyType.EMOJI))
+                    } else {
+                        onAccentSelected(accent)
+                    }
+                },
                 longPressAccents = longPressAccents,
                 onKeySound = onKeySound,
                 labelsVisible = labelsVisible,
                 onTrackpadActiveChange = onTrackpadActiveChange,
                 onTrackpadMove = onTrackpadMove,
+                onLanguageSwipe = onLanguageSwipe,
                 frenchAdaptiveKeyState = frenchAdaptiveKeyState,
                 onFrenchAdaptiveVariant = onFrenchAdaptiveVariant,
                 rowIndex = rowIndex,

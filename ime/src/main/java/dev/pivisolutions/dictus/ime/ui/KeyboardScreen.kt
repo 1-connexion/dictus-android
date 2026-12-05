@@ -16,6 +16,7 @@ import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.ThemeMode
 import dev.pivisolutions.dictus.ime.model.KeyDefinition
 import dev.pivisolutions.dictus.ime.model.KeyboardLayer
+import dev.pivisolutions.dictus.ime.model.KeyboardLayouts
 import dev.pivisolutions.dictus.ime.model.KeyType
 import dev.pivisolutions.dictus.ime.model.ShiftState
 import dev.pivisolutions.dictus.ime.model.SymbolsRun
@@ -52,7 +53,7 @@ fun KeyboardScreen(
     onDeleteSwipeEnd: () -> Unit = {},
     onSendReturn: () -> Unit,
     languageProfile: LanguageProfile = frenchLanguageProfile,
-    onCycleLanguage: () -> Unit = {},
+    onLanguageSwipe: (Int) -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onMicTap: () -> Unit = {},
     // False only during an app dictation (#248); never tied to a model load (#247).
@@ -126,7 +127,6 @@ fun KeyboardScreen(
         ) {
             // Single toolbar (52.dp, #139): ☰, centre slot, mic.
             KeyboardToolbar(
-                onCycleLanguage = onCycleLanguage,
                 onOpenSettings = onOpenSettings,
                 onMicTap = onMicTap,
                 isRecording = false,
@@ -180,6 +180,7 @@ fun KeyboardScreen(
                     labelsVisible = !isTrackpadActive,
                     onTrackpadActiveChange = { isTrackpadActive = it },
                     onTrackpadMove = onMoveCursor,
+                    onLanguageSwipe = onLanguageSwipe,
                     frenchAdaptiveKeyState = frenchAdaptiveKeyState,
                     returnKeyStyle = returnKeyStyle,
                     onKeyPress = { key ->
@@ -293,8 +294,9 @@ private fun handleKeyPress(
         KeyType.LAYER_SWITCH -> {
             val newLayer = when (key.label) {
                 "ABC" -> KeyboardLayer.LETTERS
-                "123" -> KeyboardLayer.NUMBERS
-                "#+=" -> KeyboardLayer.SYMBOLS
+                KeyboardLayouts.LABEL_NUMBERS, "123" -> KeyboardLayer.NUMBERS
+                KeyboardLayouts.LABEL_SYMBOLS, "#+=" -> KeyboardLayer.SYMBOLS
+                KeyboardLayouts.LABEL_NUMPAD -> KeyboardLayer.NUMPAD
                 else -> KeyboardLayer.LETTERS
             }
             onLayerChanged(newLayer)

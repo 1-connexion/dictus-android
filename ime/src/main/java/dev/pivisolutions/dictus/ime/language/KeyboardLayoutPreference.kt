@@ -117,6 +117,7 @@ object KeyboardLayoutPreference {
     private fun legacyDefaultLayout(language: SupportedLanguage): KeyboardLayout = when (language) {
         SupportedLanguage.FRENCH -> KeyboardLayout.AZERTY
         SupportedLanguage.ENGLISH, SupportedLanguage.SPANISH, SupportedLanguage.GERMAN -> KeyboardLayout.QWERTY
+        SupportedLanguage.RUSSIAN -> KeyboardLayout.JCUKEN
     }
 
     private fun encode(layouts: Map<SupportedLanguage, KeyboardLayout>): Set<String> =

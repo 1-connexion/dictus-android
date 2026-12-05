@@ -46,7 +46,7 @@ class TwoThumbRollTest {
     }
 
     private fun centre(key: String): Offset = centres.getOrPut(key) {
-        val label = if (key == " ") "espace" else key
+        val label = if (key == " ") "FR \u2022 EN \u2022 ES \u2022 DE \u2022 RU" else key
         composeRule.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center
     }
 
