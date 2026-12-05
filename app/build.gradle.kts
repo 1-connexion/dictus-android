@@ -189,6 +189,14 @@ android {
                 this.keyPassword = keyPassword
             }
         }
+        // Fixed, deliberately public key for personal debug builds: CI runners would otherwise
+        // generate a new debug key per run and Android refuses updates across keys.
+        getByName("debug") {
+            storeFile = file("fork-debug.p12")
+            storePassword = "android"
+            keyAlias = "forkdebug"
+            keyPassword = "android"
+        }
         // The upload key signs only the AAB sent to Play, which re-signs what it delivers
         // with the app signing key, the same key as "release" above (#219).
         create("upload") {

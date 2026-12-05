@@ -27,6 +27,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Assemble debug APK
+        env:
+          # Rises with every build so a newer APK always counts as an update.
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.0-gboard.${{ github.run_number }}
         run: ./gradlew assembleDebug
 
       - name: Rename APK
@@ -38,5 +42,5 @@ jobs:
           tag_name: gboard-build-${{ github.run_number }}
           name: Gboard layout build ${{ github.run_number }}
           prerelease: true
-          body: Unsigned debug build of the Gboard-style keyboard layout, for testing only.
+          body: Debug build signed with a fixed test key of the Gboard-style keyboard layout, for testing only.
           files: dictus-gboard-debug.apk
