@@ -44,9 +44,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -76,6 +81,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import timber.log.Timber
+
+/** Between two language codes on the space bar ("DE • EN • ES"). */
+internal const val SPACE_LANGUAGE_SEPARATOR = " \u2022 "
 
 /** Horizontal travel of a held space bar for one language step (Gboard-style language swipe). */
 private val LANGUAGE_SWIPE_STEP = 72.dp
@@ -654,17 +662,35 @@ fun KeyButton(
                 modifier = Modifier.size(22.dp).alpha(labelAlpha),
             )
         } else {
+            val spaceActive = key.hint.takeIf { key.type == KeyType.SPACE }
+            val keyText = LocalDictusColors.current.keyText
             Text(
-                text = displayLabel,
-                color = LocalDictusColors.current.keyText,
+                text = if (spaceActive != null) {
+                    // "DE • EN • ES": the active language in full colour and bold, the others dimmed.
+                    buildAnnotatedString {
+                        displayLabel.split(SPACE_LANGUAGE_SEPARATOR).forEachIndexed { index, code ->
+                            if (index > 0) withStyle(SpanStyle(color = keyText.copy(alpha = 0.5f))) { append(SPACE_LANGUAGE_SEPARATOR) }
+                            if (code == spaceActive) {
+                                withStyle(SpanStyle(color = keyText, fontWeight = FontWeight.Bold)) { append(code) }
+                            } else {
+                                withStyle(SpanStyle(color = keyText.copy(alpha = 0.5f))) { append(code) }
+                            }
+                        }
+                    }
+                } else {
+                    AnnotatedString(displayLabel)
+                },
+                color = keyText,
                 fontSize = fontSize,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.alpha(labelAlpha),
+                modifier = Modifier
+                    .alpha(labelAlpha)
+                    .semantics { key.description?.let { contentDescription = it } },
             )
         }
 
         // Gboard's corner hint (digit on the top row, emoji on the comma key)
-        key.hint?.let { hint ->
+        key.hint?.takeIf { key.type != KeyType.SPACE }?.let { hint ->
             Text(
                 text = hint,
                 color = LocalDictusColors.current.keyText.copy(alpha = 0.7f),

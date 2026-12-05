@@ -72,9 +72,8 @@ import kotlin.math.PI
  * pill, the suggestions or the Paste pill, by [ToolbarCentreSlot]'s priority; all but Paste take
  * ☰'s place.
  *
- * ☰ keeps the Android actions of the language control it replaces until #209 and #191 land: a
- * tap cycles Dictus's correction language, a hold opens Dictus Settings. The active language
- * stays on the space bar.
+ * ☰ opens Dictus Settings. The keyboard language is switched on the space bar, as on Gboard: hold
+ * it and swipe left or right. The active language stays on the space bar.
  * Mic pill ported from iOS `AnimatedMicButton(isPill: true, animatesIdleGlow: false)` (#239):
  * a 56x36 capsule inside the 66x46 `DictusHalo` glass ring, which stays still in the keyboard.
  * The ring sits 8dp from the bar's end, as ☰ does from its start (#358).
@@ -84,7 +83,6 @@ import kotlin.math.PI
  */
 @Composable
 fun KeyboardToolbar(
-    onCycleLanguage: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onMicTap: () -> Unit = {},
@@ -142,7 +140,6 @@ fun KeyboardToolbar(
     val haloFill = keyboardGlass().fill
     // Resolved here: the semantics block below is not composable.
     val menuDescription = stringResource(R.string.ime_menu_description)
-    val cycleLanguageLabel = stringResource(R.string.ime_language_key_cycle_action)
     val openSettingsLabel = stringResource(R.string.ime_language_key_settings_action)
 
     val centreSlot = ToolbarCentreSlot.resolve(
@@ -176,9 +173,9 @@ fun KeyboardToolbar(
                     .height(44.dp)
                     .semantics {
                         contentDescription = menuDescription
-                        onClick(cycleLanguageLabel) {
+                        onClick(openSettingsLabel) {
                             HapticHelper.performKeyHaptic(view)
-                            onCycleLanguage()
+                            onOpenSettings()
                             true
                         }
                         onLongClick(openSettingsLabel) {
@@ -193,7 +190,7 @@ fun KeyboardToolbar(
                                 HapticHelper.performKeyHaptic(view)
                                 tryAwaitRelease()
                             },
-                            onTap = { onCycleLanguage() },
+                            onTap = { onOpenSettings() },
                             onLongPress = { onOpenSettings() },
                         )
                     },

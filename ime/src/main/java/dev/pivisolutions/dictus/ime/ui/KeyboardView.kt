@@ -59,11 +59,27 @@ fun KeyboardView(
         KeyboardLayer.SYMBOLS -> KeyboardLayouts.symbolsRows
         KeyboardLayer.NUMPAD -> KeyboardLayouts.numpadRows
     }
-    val rows = KeyboardLayouts.localizeUtilityLabels(
+    val localized = KeyboardLayouts.localizeUtilityLabels(
         baseRows,
         languageProfile.spaceLabel,
         returnKeyStyle.label(SupportedLanguage.fromCodeOrDefault(languageProfile.code)),
     )
+    // Gboard: the space bar lists the keyboard's languages, the active one stands out. The bar
+    // keeps its spoken label for accessibility; swiping it switches language.
+    val languageCodes = remember { SupportedLanguage.entries.map { it.profile.shortCode } }
+    val rows = localized.map { row ->
+        row.map { key ->
+            if (key.type == KeyType.SPACE) {
+                key.copy(
+                    label = languageCodes.joinToString(SPACE_LANGUAGE_SEPARATOR),
+                    hint = languageProfile.shortCode,
+                    description = key.label,
+                )
+            } else {
+                key
+            }
+        }
+    }
 
     val longPressAccents = remember(languageProfile, layout) {
         LongPressAccents.mappings(

@@ -156,7 +156,7 @@ class KeyboardHeightTest {
         content { KeyboardScreen({}, {}, onSendReturn = {}) }
 
         // The label's parent is the key's visible capsule, inside its 2 dp vertical margin.
-        val space = composeRule.onNodeWithText("espace").onParent().getUnclippedBoundsInRoot()
+        val space = composeRule.onNodeWithText("FR \u2022 EN \u2022 ES \u2022 DE").onParent().getUnclippedBoundsInRoot()
         assertDp("band under the space row", 4.dp, rootHeight() - space.bottom)
     }
 

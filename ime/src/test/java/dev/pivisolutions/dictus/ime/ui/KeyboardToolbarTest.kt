@@ -35,7 +35,6 @@ class KeyboardToolbarTest {
         composeRule.setContent {
             DictusTheme {
                 KeyboardToolbar(
-                    onCycleLanguage = {},
                     onOpenSettings = {},
                     onMicTap = { taps++ },
                 )
@@ -68,7 +67,6 @@ class KeyboardToolbarTest {
         composeRule.setContent {
             DictusTheme {
                 KeyboardToolbar(
-                    onCycleLanguage = {},
                     onOpenSettings = {},
                     onMicTap = onMicTap,
                     isMicEnabled = false,
@@ -77,34 +75,17 @@ class KeyboardToolbarTest {
         }
     }
 
-    // #139: ☰ keeps the old language control's Android actions until #209 and #191.
-    @Test fun `menu tap cycles once while long press opens settings without cycling`() {
-        var cycles = 0
+    // The language is switched on the space bar (Gboard); ☰ only opens the settings.
+    @Test fun `menu tap opens settings`() {
         var settingsOpens = 0
         composeRule.setContent {
             DictusTheme {
-                KeyboardToolbar(
-                    onCycleLanguage = { cycles++ },
-                    onOpenSettings = { settingsOpens++ },
-                )
+                KeyboardToolbar(onOpenSettings = { settingsOpens++ })
             }
         }
 
         composeRule.onNodeWithContentDescription("Keyboard menu").performClick()
-        composeRule.runOnIdle {
-            assertEquals(1, cycles)
-            assertEquals(0, settingsOpens)
-        }
-
-        composeRule.onNodeWithContentDescription("Keyboard menu").performTouchInput {
-            down(center)
-            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 50L)
-            up()
-        }
-        composeRule.runOnIdle {
-            assertEquals(1, cycles)
-            assertEquals(1, settingsOpens)
-        }
+        composeRule.runOnIdle { assertEquals(1, settingsOpens) }
     }
 
     @Config(qualifiers = "fr")
@@ -163,7 +144,6 @@ class KeyboardToolbarTest {
         composeRule.setContent {
             DictusTheme {
                 KeyboardToolbar(
-                    onCycleLanguage = {},
                     onOpenSettings = {},
                     currentWord = currentWord,
                     suggestions = suggestions,
@@ -178,7 +158,7 @@ class KeyboardToolbarTest {
         composeRule.setContent {
             DictusTheme {
                 Box(modifier = Modifier.width(411.dp)) {
-                    KeyboardToolbar(onCycleLanguage = {}, onOpenSettings = {})
+                    KeyboardToolbar(onOpenSettings = {})
                 }
             }
         }

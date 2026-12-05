@@ -53,7 +53,6 @@ fun KeyboardScreen(
     onDeleteSwipeEnd: () -> Unit = {},
     onSendReturn: () -> Unit,
     languageProfile: LanguageProfile = frenchLanguageProfile,
-    onCycleLanguage: () -> Unit = {},
     onLanguageSwipe: (Int) -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onMicTap: () -> Unit = {},
@@ -128,7 +127,6 @@ fun KeyboardScreen(
         ) {
             // Single toolbar (52.dp, #139): ☰, centre slot, mic.
             KeyboardToolbar(
-                onCycleLanguage = onCycleLanguage,
                 onOpenSettings = onOpenSettings,
                 onMicTap = onMicTap,
                 isRecording = false,
