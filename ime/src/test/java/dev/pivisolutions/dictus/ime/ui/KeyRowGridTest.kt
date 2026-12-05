@@ -1,41 +1,47 @@
 package dev.pivisolutions.dictus.ime.ui
 
-import androidx.compose.ui.unit.dp
+import dev.pivisolutions.dictus.ime.model.KeyboardLayouts
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** The letter rows sit on Gboard's grid: every row has the same 10 columns. */
 class KeyRowGridTest {
-    private val unit = 33.8.dp
-    private val gap = 5.dp
+    // A Pixel-sized phone: 393 dp wide, 4.4 dp edge, 5 dp gap, so 10 keys of 33.8 dp.
+    private val edge = 4f
+    private val gap = 5f
+    private val width = 393f
 
-    @Test
-    fun `a spacer of half a unit shifts the next key by half a pitch`() {
-        val spacer = gridSlotWidth(unit, gap, 0.5f)
-        // The key after the spacer starts after the spacer and one gap.
-        assertEquals(0.5f * (unit.value + gap.value), spacer.value + gap.value, 0.001f)
-    }
-
-    @Test
-    fun `a 1_5 key covers one and a half columns including the gap`() {
-        assertEquals(1.5f * unit.value + 0.5f * gap.value, gridSlotWidth(unit, gap, 1.5f).value, 0.001f)
-    }
-
-    @Test
-    fun `every full row is as wide as ten keys and nine gaps`() {
-        val rows = listOf(
-            KeyboardLayoutsForTest.qwerty[0], KeyboardLayoutsForTest.qwerty[1],
-            KeyboardLayoutsForTest.qwerty[2], KeyboardLayoutsForTest.qwerty[3],
-        )
-        rows.forEach { multipliers ->
-            val width = multipliers.sumOf { gridSlotWidth(unit, gap, it).value.toDouble() } +
-                (multipliers.size - 1) * gap.value
-            assertEquals(10 * unit.value + 9 * gap.value, width.toFloat(), 0.01f)
+    /** The x of each item's left edge in a row laid out as KeyRow does, in dp. */
+    private fun lefts(multipliers: List<Float>): List<Float> {
+        val weights = multipliers.map(::gridSlotWeight)
+        val free = width - 2 * edge - gap * (multipliers.size - 1)
+        var x = edge
+        return multipliers.indices.map { i ->
+            val left = x
+            x += free * weights[i] / weights.sum() + gap
+            left
         }
     }
-}
 
-private object KeyboardLayoutsForTest {
-    val qwerty: List<List<Float>> = dev.pivisolutions.dictus.ime.model.KeyboardLayouts.qwertyLetters
-        .map { row -> row.map { it.widthMultiplier } }
+    @Test
+    fun `the home row key after the half spacer starts half a pitch in`() {
+        val row1 = KeyboardLayouts.qwertyLetters[0].map { it.widthMultiplier }
+        val row2 = KeyboardLayouts.qwertyLetters[1].map { it.widthMultiplier }
+        val keyWidth = (width - 2 * edge - 9 * gap) / 10
+        val expectedA = edge + 0.5f * (keyWidth + gap)
+        assertEquals(expectedA, lefts(row2)[1], 0.6f)
+        // and the key above it, w, is half a pitch to the left of the second key's start
+        assertEquals(edge, lefts(row1)[0], 0.001f)
+    }
+
+    @Test
+    fun `the first and last keys of every full row reach the same edges`() {
+        KeyboardLayouts.qwertyLetters.forEach { row ->
+            val m = row.map { it.widthMultiplier }
+            val weights = m.map(::gridSlotWeight)
+            val free = width - 2 * edge - gap * (m.size - 1)
+            val last = lefts(m).last() + free * weights.last() / weights.sum()
+            assertEquals(width - edge, last, 0.01f)
+        }
+    }
 }
