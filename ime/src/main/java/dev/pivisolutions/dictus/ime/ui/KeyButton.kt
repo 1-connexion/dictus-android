@@ -634,6 +634,19 @@ fun KeyButton(
             )
         }
 
+        // Gboard's corner hint (digit on the top row, emoji on the comma key)
+        key.hint?.let { hint ->
+            Text(
+                text = hint,
+                color = LocalDictusColors.current.keyText.copy(alpha = 0.7f),
+                fontSize = 11.sp,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 2.dp, end = 5.dp)
+                    .alpha(labelAlpha),
+            )
+        }
+
         // Character preview popup (like Gboard) — shown on touch-down
         if (showPreviewPopup) {
             Popup(

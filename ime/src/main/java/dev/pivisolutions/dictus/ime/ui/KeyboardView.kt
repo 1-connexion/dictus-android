@@ -56,6 +56,7 @@ fun KeyboardView(
         KeyboardLayer.LETTERS -> KeyboardLayouts.lettersForLayout(layout)
         KeyboardLayer.NUMBERS -> KeyboardLayouts.numbersRows
         KeyboardLayer.SYMBOLS -> KeyboardLayouts.symbolsRows
+        KeyboardLayer.NUMPAD -> KeyboardLayouts.numpadRows
     }
     val rows = KeyboardLayouts.localizeUtilityLabels(
         baseRows,
@@ -86,7 +87,14 @@ fun KeyboardView(
                 onDeleteWord = onDeleteWord,
                 onDeleteSwipeMove = onDeleteSwipeMove,
                 onDeleteSwipeEnd = onDeleteSwipeEnd,
-                onAccentSelected = onAccentSelected,
+                onAccentSelected = { accent ->
+                    // The emoji hint on the comma key opens the emoji picker instead of typing.
+                    if (accent == KeyboardLayouts.EMOJI_HINT) {
+                        onKeyPress(KeyDefinition(accent, type = KeyType.EMOJI))
+                    } else {
+                        onAccentSelected(accent)
+                    }
+                },
                 longPressAccents = longPressAccents,
                 onKeySound = onKeySound,
                 labelsVisible = labelsVisible,

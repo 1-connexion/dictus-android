@@ -81,11 +81,14 @@ fun KeyRow(
                 }
                 else -> null
             }
-            val accentChars = renderedKey.accents ?: displayChar?.let { character ->
+            val letterAccents = renderedKey.accents ?: displayChar?.let { character ->
                 longPressAccents[character.lowercaseChar()]?.map { accent ->
                     if (character.isUpperCase()) LongPressAccents.shifted(accent) else accent
                 }
             }
+            // Gboard's digit hint: a long press on the key types the digit, listed first.
+            val digitHint = renderedKey.hint?.takeIf { hint -> hint.length == 1 && hint[0].isDigit() }
+            val accentChars = if (digitHint != null) listOf(digitHint) + (letterAccents ?: emptyList()) else letterAccents
 
             KeyButton(
                 key = renderedKey,
