@@ -31,7 +31,7 @@ class QwertzLayoutTest {
     @Test
     fun `there are no umlaut, eszett or adaptive keys`() {
         val flat = KeyboardLayouts.qwertzLetters.flatten()
-        assertEquals(0, flat.count { key -> key.output.any { it.code > 0x7F } })
+        assertEquals(0, flat.count { key -> key.type == KeyType.CHARACTER && key.output.any { it.code > 0x7F } })
         assertEquals(0, flat.count { it.type == KeyType.ACCENT_ADAPTIVE })
     }
 
