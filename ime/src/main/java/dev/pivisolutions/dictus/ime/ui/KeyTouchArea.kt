@@ -7,10 +7,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 
 /** Between two drawn keys of a row ([KeyRow]'s spacing). */
-internal val KEY_GAP = 4.dp
+internal val KEY_GAP = 5.dp
 
 /** Between the screen edge and a row's first and last drawn key ([KeyRow]'s padding). */
-internal val ROW_EDGE_PADDING = 2.dp
+internal val ROW_EDGE_PADDING = 4.dp
 
 /** Above and below a drawn key, inside its row ([KeyButton]): two rows' keys are twice this apart. */
 internal val KEY_VERTICAL_PADDING = 2.dp

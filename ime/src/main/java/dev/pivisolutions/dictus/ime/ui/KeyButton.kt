@@ -339,7 +339,7 @@ fun KeyButton(
                                 BackspaceDeletion.CHARACTER -> currentOnPress.value()
                                 BackspaceDeletion.WORD -> currentOnDeleteWord.value()
                             }
-                            delay(BackspaceRepeatPolicy.REPEAT_INTERVAL_MS)
+                            delay(BackspaceRepeatPolicy.intervalAfter(deletionCommandIndex))
                         }
                     }
 

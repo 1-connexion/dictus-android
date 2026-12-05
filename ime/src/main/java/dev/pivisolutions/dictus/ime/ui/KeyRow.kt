@@ -3,18 +3,26 @@ package dev.pivisolutions.dictus.ime.ui
 import dev.pivisolutions.dictus.ime.input.DeleteSwipeMove
 import dev.pivisolutions.dictus.ime.input.DeleteWordSwipe
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import kotlin.math.abs
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import dev.pivisolutions.dictus.ime.input.ReturnKeyRole
 import dev.pivisolutions.dictus.ime.model.KeyDefinition
 import dev.pivisolutions.dictus.ime.model.KeyType
 import dev.pivisolutions.dictus.ime.language.LongPressAccents
 import dev.pivisolutions.dictus.ime.model.FrenchAdaptiveKey
+
+/** Width of a [multiplier]-unit slot on the pitch of [keyUnit] + [gap] (Gboard's grid). */
+internal fun gridSlotWidth(keyUnit: Dp, gap: Dp, multiplier: Float): Dp =
+    keyUnit * multiplier + gap * (multiplier - 1f)
 
 /**
  * Renders a single horizontal row of keyboard keys.
@@ -51,15 +59,26 @@ fun KeyRow(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
+    // Gboard's grid: every row sits on the same 10 columns, so a key is under the one above it.
+    // A row of 10 units is laid out on the pitch of key + gap, whatever its spacers and wide keys:
+    // a 1.5 key is 1.5 keys plus half a gap wide, a 0.5 spacer is half a key minus half a gap.
+    val onGrid = abs(keys.sumOf { it.widthMultiplier.toDouble() } - 10.0) < 0.01
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+    val keyUnit = (maxWidth - ROW_EDGE_PADDING * 2 - KEY_GAP * 9) / 10
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = ROW_EDGE_PADDING),
         horizontalArrangement = Arrangement.spacedBy(KEY_GAP),
     ) {
         keys.forEachIndexed { keyIndex, key ->
+            val slot = if (onGrid) {
+                Modifier.width(gridSlotWidth(keyUnit, KEY_GAP, key.widthMultiplier))
+            } else {
+                Modifier.weight(key.widthMultiplier)
+            }
             if (key.type == KeyType.SPACER) {
-                Spacer(modifier = Modifier.weight(key.widthMultiplier))
+                Spacer(modifier = slot)
                 return@forEachIndexed
             }
             val renderedKey = if (key.type == KeyType.ACCENT_ADAPTIVE) {
@@ -113,8 +132,9 @@ fun KeyRow(
                 touchArea = keyTouchArea(density, keyIndex, keys.size, rowIndex, rowCount),
                 returnKeyRole = returnKeyRole,
                 onSwipedWord = onSwipedWord,
-                modifier = Modifier.weight(key.widthMultiplier),
+                modifier = slot,
             )
         }
+    }
     }
 }
