@@ -1,0 +1,42 @@
+name: Debug Release
+
+# Builds the debug APK on every push to gboard-layout and publishes it as a
+# GitHub Release, so it can be downloaded directly (also from the GitHub app).
+on:
+  push:
+    branches: [ gboard-layout ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build debug APK and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk dictus-gboard-debug.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: gboard-build-${{ github.run_number }}
+          name: Gboard layout build ${{ github.run_number }}
+          prerelease: true
+          body: Unsigned debug build of the Gboard-style keyboard layout, for testing only.
+          files: dictus-gboard-debug.apk
