@@ -73,6 +73,12 @@
     <!-- Settings: Row labels -->
     <string name="settings_language">Langue</string>
     <string name="settings_keyboard_language">Langue du clavier</string>
+    <string name="settings_keyboard_height">Hauteur du clavier</string>
+    <string name="settings_keyboard_height_extra_short">Très basse</string>
+    <string name="settings_keyboard_height_short">Basse</string>
+    <string name="settings_keyboard_height_normal">Normale</string>
+    <string name="settings_keyboard_height_tall">Haute</string>
+    <string name="settings_keyboard_height_extra_tall">Très haute</string>
     <string name="settings_haptic_feedback">Retour haptique</string>
     <string name="settings_keyboard_sounds">Sons du clavier</string>
     <string name="settings_suggestions">Suggestions</string>

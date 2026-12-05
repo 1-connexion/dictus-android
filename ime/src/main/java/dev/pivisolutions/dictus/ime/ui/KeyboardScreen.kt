@@ -54,6 +54,7 @@ fun KeyboardScreen(
     onSendReturn: () -> Unit,
     languageProfile: LanguageProfile = frenchLanguageProfile,
     onCycleLanguage: () -> Unit = {},
+    onLanguageSwipe: (Int) -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onMicTap: () -> Unit = {},
     // False only during an app dictation (#248); never tied to a model load (#247).
@@ -181,6 +182,7 @@ fun KeyboardScreen(
                     labelsVisible = !isTrackpadActive,
                     onTrackpadActiveChange = { isTrackpadActive = it },
                     onTrackpadMove = onMoveCursor,
+                    onLanguageSwipe = onLanguageSwipe,
                     frenchAdaptiveKeyState = frenchAdaptiveKeyState,
                     returnKeyStyle = returnKeyStyle,
                     onKeyPress = { key ->

@@ -139,6 +139,8 @@ import dev.pivisolutions.dictus.ime.language.KeyboardLayout
 import dev.pivisolutions.dictus.ime.language.KeyboardPreferenceResolver
 import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.ime.language.cycleKeyboardLanguage
+import dev.pivisolutions.dictus.ime.language.cycleKeyboardLanguage as cycleStoredKeyboardLanguage
+import dev.pivisolutions.dictus.core.preferences.KeyboardHeight
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -442,6 +444,9 @@ class DictusImeService : LifecycleInputMethodService() {
     // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
     private val _iosTypingFixesEnabled = MutableStateFlow(false)
 
+    /** The user-chosen keyboard height factor (Settings, Gboard-style resize). */
+    private val _keyboardHeightScale = MutableStateFlow(1f)
+
     // iOS 2.1 suggestion bar (#434): off unless its debug switch is on in a debuggable build.
     private val _suggestionCapsulesEnabled = MutableStateFlow(false)
     private val apostropheReturnTaps = ApostropheReturnTaps {
@@ -571,6 +576,12 @@ class DictusImeService : LifecycleInputMethodService() {
                     spatialAutocorrect.context = enabled
                     if (debuggable) Timber.d("Spatial context: %s", if (enabled) "on" else "off")
                 }
+        }
+        bindingScope.launch {
+            entryPoint.dataStore().data
+                .map { KeyboardHeight.scale(it[PreferenceKeys.KEYBOARD_HEIGHT]) }
+                .distinctUntilChanged()
+                .collect { _keyboardHeightScale.value = it }
         }
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
@@ -1248,6 +1259,7 @@ class DictusImeService : LifecycleInputMethodService() {
             screenWidthDp = configuration.screenWidthDp.toFloat(),
             screenHeightDp = configuration.screenHeightDp.toFloat(),
             fontScale = configuration.fontScale,
+            heightScale = _keyboardHeightScale.value,
         )
         return (screenHeightPx() - top - band) / density - sizing.totalHeightDp
     }
@@ -1469,6 +1481,18 @@ class DictusImeService : LifecycleInputMethodService() {
             }
             Unit
         }
+        // Space-bar swipe (Gboard): [steps] > 0 goes to the next language, < 0 to the previous.
+        val swipeKeyboardLanguage = { steps: Int ->
+            autocorrectCoordinator.onOtherInput()
+            clearSuggestionState()
+            dictionaryEngine.invalidateSuggestions()
+            bindingScope.launch {
+                repeat(kotlin.math.abs(steps)) {
+                    cycleStoredKeyboardLanguage(entryPoint.dataStore(), backwards = steps < 0)
+                }
+            }
+            Unit
+        }
         val openDictusSettings = {
             autocorrectCoordinator.onOtherInput()
             clearSuggestionState()
@@ -1487,7 +1511,8 @@ class DictusImeService : LifecycleInputMethodService() {
         }
 
         // The keyboard's height follows the screen, and the labels the font size up to a cap (#127).
-        val sizing = rememberKeyboardSizing()
+        val heightScale by _keyboardHeightScale.collectAsState()
+        val sizing = rememberKeyboardSizing(heightScale)
         val density = LocalDensity.current
         val labelDensity = remember(density, sizing.labelFontScale) {
             Density(density.density, sizing.labelFontScale)
@@ -1544,6 +1569,7 @@ class DictusImeService : LifecycleInputMethodService() {
                     onSendReturn = { sendReturnKey() },
                     languageProfile = activeLanguage.profile,
                     onCycleLanguage = cycleKeyboardLanguage,
+                    onLanguageSwipe = swipeKeyboardLanguage,
                     onOpenSettings = openDictusSettings,
                     onMicTap = gatedMicTap,
                     isMicEnabled = !appDictationActive,

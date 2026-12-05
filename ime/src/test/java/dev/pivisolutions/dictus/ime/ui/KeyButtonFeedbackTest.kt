@@ -91,7 +91,7 @@ class KeyButtonFeedbackTest {
     }
 
     @Test
-    fun `space hold enters trackpad moves cursor and does not commit space`() {
+    fun `quick space drag moves the cursor and does not commit space`() {
         var commits = 0
         val activeStates = mutableListOf<Boolean>()
         val moves = mutableListOf<Int>()
@@ -104,12 +104,8 @@ class KeyButtonFeedbackTest {
 
         composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
             down(center)
-            advanceEventTime(310L)
-        }
-        composeRule.mainClock.advanceTimeBy(310L)
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
-            moveTo(center + Offset(24f, 0f))
+            moveTo(center + Offset(60f, 0f))
+            moveTo(center + Offset(120f, 0f))
             up()
         }
 
@@ -117,6 +113,38 @@ class KeyButtonFeedbackTest {
             assertEquals(0, commits)
             assertEquals(listOf(true, false), activeStates)
             assertTrue("Horizontal movement must produce cursor steps", moves.sum() > 0)
+        }
+    }
+
+    @Test
+    fun `space hold then swipe switches language and does not commit space`() {
+        var commits = 0
+        val languageSteps = mutableListOf<Int>()
+        val activeStates = mutableListOf<Boolean>()
+        setKey(
+            key = KeyDefinition(label = "space", type = KeyType.SPACE, widthMultiplier = 4f),
+            onPress = { commits++ },
+            onTrackpadActiveChange = activeStates::add,
+            onLanguageSwipe = languageSteps::add,
+        )
+
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            down(center)
+            advanceEventTime(310L)
+        }
+        composeRule.mainClock.advanceTimeBy(310L)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            moveTo(center + Offset(600f, 0f))
+            moveTo(center + Offset(-600f, 0f))
+            up()
+        }
+
+        composeRule.runOnIdle {
+            assertEquals(0, commits)
+            assertEquals(emptyList<Boolean>(), activeStates)
+            assertTrue("Swiping right must go to the next language", languageSteps.any { it > 0 })
+            assertTrue("Swiping left must go to the previous language", languageSteps.any { it < 0 })
         }
     }
 
@@ -140,14 +168,38 @@ class KeyButtonFeedbackTest {
 
         composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
             down(center)
-            advanceEventTime(310L)
+            moveTo(center + Offset(60f, 0f))
         }
-        composeRule.mainClock.advanceTimeBy(310L)
         composeRule.waitForIdle()
         composeRule.runOnIdle { showKey.value = false }
         composeRule.waitForIdle()
 
         composeRule.runOnIdle { assertEquals(listOf(true, false), activeStates) }
+    }
+
+    @Test
+    fun `long press on a key whose only option is its digit types the digit`() {
+        val selected = mutableListOf<String>()
+        var taps = 0
+        setKey(
+            key = KeyDefinition(label = "t", hint = "5"),
+            accents = listOf("5"),
+            onPress = { taps++ },
+            onAccentSelected = selected::add,
+        )
+
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            down(center)
+            advanceEventTime(450L)
+        }
+        composeRule.mainClock.advanceTimeBy(450L)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput { up() }
+
+        composeRule.runOnIdle {
+            assertEquals(listOf("5"), selected)
+            assertEquals(0, taps)
+        }
     }
 
     @Test
@@ -226,6 +278,8 @@ class KeyButtonFeedbackTest {
         onPress: () -> Unit = {},
         onTrackpadActiveChange: (Boolean) -> Unit = {},
         onTrackpadMove: (Int) -> Unit = {},
+        onLanguageSwipe: (Int) -> Unit = {},
+        onAccentSelected: (String) -> Unit = {},
     ) {
         composeRule.setContent {
             DictusTheme {
@@ -234,9 +288,10 @@ class KeyButtonFeedbackTest {
                     isShifted = false,
                     onPress = onPress,
                     accentChars = accents,
-                    onAccentSelected = {},
+                    onAccentSelected = onAccentSelected,
                     onTrackpadActiveChange = onTrackpadActiveChange,
                     onTrackpadMove = onTrackpadMove,
+                    onLanguageSwipe = onLanguageSwipe,
                     modifier = Modifier.testTag(KEY_TAG),
                 )
             }

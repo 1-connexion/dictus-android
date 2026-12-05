@@ -58,10 +58,10 @@ class HeldLetterReleaseTest {
     private fun typed() = composeRule.runOnIdle { committed.toList() }
 
     @Test
-    fun `a letter held past its accents and released in place is typed`() {
+    fun `a letter held past its accents and released in place types the first accent, as Gboard`() {
         holdE(iosTypingFixes = true)
         releaseAfter(rows = 0f)
-        assertEquals(listOf("e"), typed())
+        assertEquals(listOf("é"), typed())
     }
 
     @Test

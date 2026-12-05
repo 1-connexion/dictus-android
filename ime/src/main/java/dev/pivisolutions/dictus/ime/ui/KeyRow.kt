@@ -41,6 +41,7 @@ fun KeyRow(
     labelsVisible: Boolean = true,
     onTrackpadActiveChange: (Boolean) -> Unit = {},
     onTrackpadMove: (Int) -> Unit = {},
+    onLanguageSwipe: (Int) -> Unit = {},
     frenchAdaptiveKeyState: FrenchAdaptiveKey.State = FrenchAdaptiveKey.DEFAULT,
     onFrenchAdaptiveVariant: (String) -> Unit = {},
     rowIndex: Int = 0,
@@ -86,9 +87,9 @@ fun KeyRow(
                     if (character.isUpperCase()) LongPressAccents.shifted(accent) else accent
                 }
             }
-            // Gboard's digit hint: a long press on the key types the digit, listed first.
+            // Gboard's digit hint: the digit is the last option of a long press.
             val digitHint = renderedKey.hint?.takeIf { hint -> hint.length == 1 && hint[0].isDigit() }
-            val accentChars = if (digitHint != null) listOf(digitHint) + (letterAccents ?: emptyList()) else letterAccents
+            val accentChars = if (digitHint != null) (letterAccents ?: emptyList()) + digitHint else letterAccents
 
             KeyButton(
                 key = renderedKey,
@@ -108,6 +109,7 @@ fun KeyRow(
                 labelsVisible = labelsVisible,
                 onTrackpadActiveChange = onTrackpadActiveChange,
                 onTrackpadMove = onTrackpadMove,
+                onLanguageSwipe = onLanguageSwipe,
                 touchArea = keyTouchArea(density, keyIndex, keys.size, rowIndex, rowCount),
                 returnKeyRole = returnKeyRole,
                 onSwipedWord = onSwipedWord,
