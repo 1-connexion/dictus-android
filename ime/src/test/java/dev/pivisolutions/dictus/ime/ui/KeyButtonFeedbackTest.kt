@@ -1,5 +1,8 @@
 package dev.pivisolutions.dictus.ime.ui
 
+import androidx.compose.ui.unit.dp
+import dev.pivisolutions.dictus.ime.language.SupportedLanguage
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
@@ -117,15 +120,13 @@ class KeyButtonFeedbackTest {
     }
 
     @Test
-    fun `space hold then swipe switches language and does not commit space`() {
+    fun `space hold then slide up picks a language and does not commit space`() {
         var commits = 0
-        val languageSteps = mutableListOf<Int>()
-        val activeStates = mutableListOf<Boolean>()
+        val picked = mutableListOf<SupportedLanguage>()
         setKey(
-            key = KeyDefinition(label = "space", type = KeyType.SPACE, widthMultiplier = 4f),
+            key = KeyDefinition(label = "FR", type = KeyType.SPACE, widthMultiplier = 4f),
             onPress = { commits++ },
-            onTrackpadActiveChange = activeStates::add,
-            onLanguageSwipe = languageSteps::add,
+            onLanguageSelected = picked::add,
         )
 
         composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
@@ -135,16 +136,38 @@ class KeyButtonFeedbackTest {
         composeRule.mainClock.advanceTimeBy(310L)
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
-            moveTo(center + Offset(600f, 0f))
-            moveTo(center + Offset(-600f, 0f))
+            // Second row from the bottom of the menu: German (French, English, Spanish, German, Russian).
+            moveTo(Offset(center.x, -(8.dp.toPx() + 48.dp.toPx() * 1.5f)))
             up()
         }
 
         composeRule.runOnIdle {
             assertEquals(0, commits)
-            assertEquals(emptyList<Boolean>(), activeStates)
-            assertTrue("Swiping right must go to the next language", languageSteps.any { it > 0 })
-            assertTrue("Swiping left must go to the previous language", languageSteps.any { it < 0 })
+            assertEquals(listOf(SupportedLanguage.GERMAN), picked)
+        }
+    }
+
+    @Test
+    fun `space hold released in place keeps the language and does not commit space`() {
+        var commits = 0
+        val picked = mutableListOf<SupportedLanguage>()
+        setKey(
+            key = KeyDefinition(label = "FR", type = KeyType.SPACE, widthMultiplier = 4f),
+            onPress = { commits++ },
+            onLanguageSelected = picked::add,
+        )
+
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            down(center)
+            advanceEventTime(310L)
+        }
+        composeRule.mainClock.advanceTimeBy(310L)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput { up() }
+
+        composeRule.runOnIdle {
+            assertEquals(0, commits)
+            assertTrue(picked.isEmpty())
         }
     }
 
@@ -278,11 +301,14 @@ class KeyButtonFeedbackTest {
         onPress: () -> Unit = {},
         onTrackpadActiveChange: (Boolean) -> Unit = {},
         onTrackpadMove: (Int) -> Unit = {},
-        onLanguageSwipe: (Int) -> Unit = {},
+        onLanguageSelected: (SupportedLanguage) -> Unit = {},
         onAccentSelected: (String) -> Unit = {},
     ) {
         composeRule.setContent {
             DictusTheme {
+              CompositionLocalProvider(
+                LocalSpaceLanguages provides SpaceLanguages(SupportedLanguage.entries, SupportedLanguage.FRENCH),
+              ) {
                 KeyButton(
                     key = key,
                     isShifted = false,
@@ -291,9 +317,10 @@ class KeyButtonFeedbackTest {
                     onAccentSelected = onAccentSelected,
                     onTrackpadActiveChange = onTrackpadActiveChange,
                     onTrackpadMove = onTrackpadMove,
-                    onLanguageSwipe = onLanguageSwipe,
+                    onLanguageSelected = onLanguageSelected,
                     modifier = Modifier.testTag(KEY_TAG),
                 )
+              }
             }
         }
     }

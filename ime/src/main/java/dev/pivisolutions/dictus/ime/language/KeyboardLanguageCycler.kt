@@ -19,3 +19,8 @@ suspend fun cycleKeyboardLanguage(dataStore: DataStore<Preferences>, backwards: 
     }
     return selected
 }
+
+/** Switches the keyboard to [language], applying its own layout (#134); ASR stays independent. */
+suspend fun selectKeyboardLanguage(dataStore: DataStore<Preferences>, language: SupportedLanguage) {
+    dataStore.edit { preferences -> KeyboardLayoutPreference.activate(preferences, language) }
+}

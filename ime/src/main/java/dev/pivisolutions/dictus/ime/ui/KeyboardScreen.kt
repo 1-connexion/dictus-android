@@ -1,5 +1,6 @@
 package dev.pivisolutions.dictus.ime.ui
 
+import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.ime.input.DeleteSwipeMove
 import dev.pivisolutions.dictus.ime.input.DeleteWordSwipe
 import androidx.compose.foundation.layout.Column
@@ -53,7 +54,7 @@ fun KeyboardScreen(
     onDeleteSwipeEnd: () -> Unit = {},
     onSendReturn: () -> Unit,
     languageProfile: LanguageProfile = frenchLanguageProfile,
-    onLanguageSwipe: (Int) -> Unit = {},
+    onLanguageSelected: (SupportedLanguage) -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onMicTap: () -> Unit = {},
     // False only during an app dictation (#248); never tied to a model load (#247).
@@ -180,7 +181,7 @@ fun KeyboardScreen(
                     labelsVisible = !isTrackpadActive,
                     onTrackpadActiveChange = { isTrackpadActive = it },
                     onTrackpadMove = onMoveCursor,
-                    onLanguageSwipe = onLanguageSwipe,
+                    onLanguageSelected = onLanguageSelected,
                     frenchAdaptiveKeyState = frenchAdaptiveKeyState,
                     returnKeyStyle = returnKeyStyle,
                     onKeyPress = { key ->

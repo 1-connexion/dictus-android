@@ -1,5 +1,6 @@
 package dev.pivisolutions.dictus.ime.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import dev.pivisolutions.dictus.ime.input.DeleteSwipeMove
 import dev.pivisolutions.dictus.ime.input.DeleteWordSwipe
 import androidx.compose.foundation.background
@@ -46,7 +47,7 @@ fun KeyboardView(
     labelsVisible: Boolean = true,
     onTrackpadActiveChange: (Boolean) -> Unit = {},
     onTrackpadMove: (Int) -> Unit = {},
-    onLanguageSwipe: (Int) -> Unit = {},
+    onLanguageSelected: (SupportedLanguage) -> Unit = {},
     frenchAdaptiveKeyState: FrenchAdaptiveKey.State = FrenchAdaptiveKey.DEFAULT,
     onFrenchAdaptiveVariant: (String) -> Unit = {},
     returnKeyStyle: ReturnKeyStyle = ReturnKeyStyle.NEWLINE,
@@ -64,15 +65,16 @@ fun KeyboardView(
         languageProfile.spaceLabel,
         returnKeyStyle.label(SupportedLanguage.fromCodeOrDefault(languageProfile.code)),
     )
-    // Gboard: the space bar lists the keyboard's languages, the active one stands out. The bar
-    // keeps its spoken label for accessibility; swiping it switches language.
-    val languageCodes = remember { SupportedLanguage.entries.map { it.profile.shortCode } }
+    // Gboard: the space bar names the active language in short form, holding it opens the menu.
+    // The bar keeps its spoken label for accessibility.
+    val spaceLanguages = remember(languageProfile) {
+        SpaceLanguages(SupportedLanguage.entries, SupportedLanguage.fromCodeOrDefault(languageProfile.code))
+    }
     val rows = localized.map { row ->
         row.map { key ->
             if (key.type == KeyType.SPACE) {
                 key.copy(
-                    label = languageCodes.joinToString(SPACE_LANGUAGE_SEPARATOR),
-                    hint = languageProfile.shortCode,
+                    label = languageProfile.shortCode,
                     description = key.label,
                 )
             } else {
@@ -88,6 +90,7 @@ fun KeyboardView(
         )
     }
 
+    CompositionLocalProvider(LocalSpaceLanguages provides spaceLanguages) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -117,7 +120,7 @@ fun KeyboardView(
                 labelsVisible = labelsVisible,
                 onTrackpadActiveChange = onTrackpadActiveChange,
                 onTrackpadMove = onTrackpadMove,
-                onLanguageSwipe = onLanguageSwipe,
+                onLanguageSelected = onLanguageSelected,
                 frenchAdaptiveKeyState = frenchAdaptiveKeyState,
                 onFrenchAdaptiveVariant = onFrenchAdaptiveVariant,
                 rowIndex = rowIndex,
@@ -126,5 +129,6 @@ fun KeyboardView(
                 onSwipedWord = onSwipedWord,
             )
         }
+    }
     }
 }
