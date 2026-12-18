@@ -1,5 +1,8 @@
 package dev.pivisolutions.dictus.ime.ui
 
+import androidx.compose.ui.unit.dp
+import dev.pivisolutions.dictus.ime.language.SupportedLanguage
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
@@ -91,7 +94,7 @@ class KeyButtonFeedbackTest {
     }
 
     @Test
-    fun `space hold enters trackpad moves cursor and does not commit space`() {
+    fun `quick space drag moves the cursor and does not commit space`() {
         var commits = 0
         val activeStates = mutableListOf<Boolean>()
         val moves = mutableListOf<Int>()
@@ -104,12 +107,8 @@ class KeyButtonFeedbackTest {
 
         composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
             down(center)
-            advanceEventTime(310L)
-        }
-        composeRule.mainClock.advanceTimeBy(310L)
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
-            moveTo(center + Offset(24f, 0f))
+            moveTo(center + Offset(60f, 0f))
+            moveTo(center + Offset(120f, 0f))
             up()
         }
 
@@ -117,6 +116,58 @@ class KeyButtonFeedbackTest {
             assertEquals(0, commits)
             assertEquals(listOf(true, false), activeStates)
             assertTrue("Horizontal movement must produce cursor steps", moves.sum() > 0)
+        }
+    }
+
+    @Test
+    fun `space hold then slide up picks a language and does not commit space`() {
+        var commits = 0
+        val picked = mutableListOf<SupportedLanguage>()
+        setKey(
+            key = KeyDefinition(label = "FR", type = KeyType.SPACE, widthMultiplier = 4f),
+            onPress = { commits++ },
+            onLanguageSelected = picked::add,
+        )
+
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            down(center)
+            advanceEventTime(310L)
+        }
+        composeRule.mainClock.advanceTimeBy(310L)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            // Second row from the bottom of the menu: German (French, English, Spanish, German, Russian).
+            moveTo(Offset(center.x, -(8.dp.toPx() + 48.dp.toPx() * 1.5f)))
+            up()
+        }
+
+        composeRule.runOnIdle {
+            assertEquals(0, commits)
+            assertEquals(listOf(SupportedLanguage.GERMAN), picked)
+        }
+    }
+
+    @Test
+    fun `space hold released in place keeps the language and does not commit space`() {
+        var commits = 0
+        val picked = mutableListOf<SupportedLanguage>()
+        setKey(
+            key = KeyDefinition(label = "FR", type = KeyType.SPACE, widthMultiplier = 4f),
+            onPress = { commits++ },
+            onLanguageSelected = picked::add,
+        )
+
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            down(center)
+            advanceEventTime(310L)
+        }
+        composeRule.mainClock.advanceTimeBy(310L)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput { up() }
+
+        composeRule.runOnIdle {
+            assertEquals(0, commits)
+            assertTrue(picked.isEmpty())
         }
     }
 
@@ -140,14 +191,38 @@ class KeyButtonFeedbackTest {
 
         composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
             down(center)
-            advanceEventTime(310L)
+            moveTo(center + Offset(60f, 0f))
         }
-        composeRule.mainClock.advanceTimeBy(310L)
         composeRule.waitForIdle()
         composeRule.runOnIdle { showKey.value = false }
         composeRule.waitForIdle()
 
         composeRule.runOnIdle { assertEquals(listOf(true, false), activeStates) }
+    }
+
+    @Test
+    fun `long press on a key whose only option is its digit types the digit`() {
+        val selected = mutableListOf<String>()
+        var taps = 0
+        setKey(
+            key = KeyDefinition(label = "t", hint = "5"),
+            accents = listOf("5"),
+            onPress = { taps++ },
+            onAccentSelected = selected::add,
+        )
+
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            down(center)
+            advanceEventTime(450L)
+        }
+        composeRule.mainClock.advanceTimeBy(450L)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput { up() }
+
+        composeRule.runOnIdle {
+            assertEquals(listOf("5"), selected)
+            assertEquals(0, taps)
+        }
     }
 
     @Test
@@ -226,19 +301,26 @@ class KeyButtonFeedbackTest {
         onPress: () -> Unit = {},
         onTrackpadActiveChange: (Boolean) -> Unit = {},
         onTrackpadMove: (Int) -> Unit = {},
+        onLanguageSelected: (SupportedLanguage) -> Unit = {},
+        onAccentSelected: (String) -> Unit = {},
     ) {
         composeRule.setContent {
             DictusTheme {
+              CompositionLocalProvider(
+                LocalSpaceLanguages provides SpaceLanguages(SupportedLanguage.entries, SupportedLanguage.FRENCH),
+              ) {
                 KeyButton(
                     key = key,
                     isShifted = false,
                     onPress = onPress,
                     accentChars = accents,
-                    onAccentSelected = {},
+                    onAccentSelected = onAccentSelected,
                     onTrackpadActiveChange = onTrackpadActiveChange,
                     onTrackpadMove = onTrackpadMove,
+                    onLanguageSelected = onLanguageSelected,
                     modifier = Modifier.testTag(KEY_TAG),
                 )
+              }
             }
         }
     }

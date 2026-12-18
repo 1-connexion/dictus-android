@@ -21,9 +21,17 @@ class BackspacePolicyTest {
     }
 
     @Test
-    fun `deletion commands after ten become word-wise`() {
-        assertEquals(BackspaceDeletion.WORD, BackspaceRepeatPolicy.deletionFor(11))
-        assertEquals(BackspaceDeletion.WORD, BackspaceRepeatPolicy.deletionFor(25))
+    fun `deletion commands after twenty-five become word-wise`() {
+        assertEquals(BackspaceDeletion.CHARACTER, BackspaceRepeatPolicy.deletionFor(25))
+        assertEquals(BackspaceDeletion.WORD, BackspaceRepeatPolicy.deletionFor(26))
+        assertEquals(BackspaceDeletion.WORD, BackspaceRepeatPolicy.deletionFor(60))
+    }
+
+    @Test
+    fun `characters repeat every 50 ms and words every 150 ms`() {
+        assertEquals(50L, BackspaceRepeatPolicy.intervalAfter(1))
+        assertEquals(50L, BackspaceRepeatPolicy.intervalAfter(24))
+        assertEquals(150L, BackspaceRepeatPolicy.intervalAfter(25))
     }
 
     @Test(expected = IllegalArgumentException::class)

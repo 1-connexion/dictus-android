@@ -36,7 +36,7 @@ class TwoThumbCorpusTest {
     private val centres = HashMap<Char, Offset>()
 
     private fun centre(key: Char): Offset = centres.getOrPut(key) {
-        val label = if (key == ' ') "espace" else key.toString()
+        val label = if (key == ' ') "FR" else key.toString()
         composeRule.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center
     }
 

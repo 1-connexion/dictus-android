@@ -73,7 +73,6 @@ class KeyboardToolbarUndoUiTest {
         composeRule.setContent {
             DictusTheme {
                 KeyboardToolbar(
-                    onCycleLanguage = {},
                     onOpenSettings = {},
                     currentWord = currentWord,
                     suggestions = suggestions,

@@ -29,7 +29,7 @@ object KeyboardProximity {
     fun letterRows(layout: TrieKeyboardLayout): List<String> = when (layout) {
         TrieKeyboardLayout.AZERTY -> listOf("azertyuiop", "qsdfghjklm", "wxcvbn")
         TrieKeyboardLayout.QWERTY -> listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
-        TrieKeyboardLayout.QWERTZ -> listOf("qwertzuiopü", "asdfghjklöä", "yxcvbnm")
+        TrieKeyboardLayout.QWERTZ -> listOf("qwertzuiop", "asdfghjkl", "yxcvbnm")
     }
 
     /** The key centres of [layout], in row order then left to right. */
@@ -74,12 +74,12 @@ object KeyboardProximity {
     private fun keyWidth(count: Int): Double = 10.0 / max(10, count)
 
     /**
-     * Units the first key edge sits right of the row block. QWERTZ's 11-key rows start flush;
-     * the third row keeps the 0.75 every layout uses, which models no shift or delete key.
+     * Units the first key edge sits right of the row block. The third row keeps the 0.75 every
+     * layout uses, which models no shift or delete key.
      */
     private fun rowOffsets(layout: TrieKeyboardLayout): List<Double> = when (layout) {
-        TrieKeyboardLayout.AZERTY, TrieKeyboardLayout.QWERTY -> listOf(0.0, 0.25, 0.75)
-        TrieKeyboardLayout.QWERTZ -> listOf(0.0, 0.0, 0.75)
+        TrieKeyboardLayout.AZERTY, TrieKeyboardLayout.QWERTY, TrieKeyboardLayout.QWERTZ ->
+            listOf(0.0, 0.25, 0.75)
     }
 }
 

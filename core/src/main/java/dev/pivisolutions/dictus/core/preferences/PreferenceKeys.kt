@@ -32,6 +32,9 @@ object PreferenceKeys {
      * [KEYBOARD_LAYOUT] as done. Read and written only through `KeyboardLayoutPreference`.
      */
     val KEYBOARD_LAYOUTS_BY_LANGUAGE = stringSetPreferencesKey("keyboard_layouts_by_language")
+    /** Keyboard height step, one of [KeyboardHeight.SUPPORTED] (Gboard-style resize). */
+    val KEYBOARD_HEIGHT = stringPreferencesKey("keyboard_height")
+
     /** Keyboard correction language. Deliberately independent from ASR language. */
     val KEYBOARD_LANGUAGE = stringPreferencesKey("keyboard_language")
 

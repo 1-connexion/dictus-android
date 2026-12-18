@@ -48,6 +48,9 @@ enum class KeyboardLayout(val persistedValue: String) {
     AZERTY("azerty"),
     QWERTY("qwerty"),
     QWERTZ("qwertz"),
+
+    /** Russian ЙЦУКЕН, laid out as Gboard draws it. */
+    JCUKEN("jcuken"),
     ;
 
     companion object {

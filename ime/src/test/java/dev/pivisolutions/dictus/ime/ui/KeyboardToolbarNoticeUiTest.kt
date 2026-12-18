@@ -27,7 +27,6 @@ class KeyboardToolbarNoticeUiTest {
         composeRule.setContent {
             DictusTheme {
                 KeyboardToolbar(
-                    onCycleLanguage = {},
                     onOpenSettings = {},
                     currentWord = "bonj",
                     suggestions = listOf("bonjour"),

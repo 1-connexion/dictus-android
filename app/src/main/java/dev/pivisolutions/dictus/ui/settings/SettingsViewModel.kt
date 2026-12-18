@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.pivisolutions.dictus.core.preferences.KeyboardHeight
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.premium.ProStatus
 import dev.pivisolutions.dictus.core.preferences.TranscriptionLanguage
@@ -95,6 +96,21 @@ class SettingsViewModel @Inject constructor(
     val textReplacementsEnabled: StateFlow<Boolean> = dataStore.data
         .map { it[PreferenceKeys.TEXT_REPLACEMENTS_ENABLED] ?: false }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** Keyboard height step, one of [KeyboardHeight.SUPPORTED]. */
+    val keyboardHeight: StateFlow<String> = dataStore.data
+        .map { prefs ->
+            val stored = prefs[PreferenceKeys.KEYBOARD_HEIGHT]?.trim()?.lowercase()
+            KeyboardHeight.SUPPORTED.firstOrNull { it == stored } ?: KeyboardHeight.NORMAL
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, KeyboardHeight.NORMAL)
+
+    /** Persist the keyboard height step. */
+    fun setKeyboardHeight(value: String) {
+        viewModelScope.launch {
+            dataStore.edit { it[PreferenceKeys.KEYBOARD_HEIGHT] = value }
+        }
+    }
 
     /** Whether haptic feedback is enabled on dictation actions. */
     val hapticsEnabled: StateFlow<Boolean> = dataStore.data

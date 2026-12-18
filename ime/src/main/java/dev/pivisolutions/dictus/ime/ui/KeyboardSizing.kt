@@ -53,12 +53,27 @@ private const val ROW_SHARE_OF_NARROW_SIDE = 0.135f
 private const val MAX_SHARE_PORTRAIT = 0.40f
 private const val MAX_SHARE_LANDSCAPE = 0.50f
 
-internal fun keyboardSizing(screenWidthDp: Float, screenHeightDp: Float, fontScale: Float): KeyboardSizing {
+/** The most a user-chosen taller keyboard may take of the screen's height. */
+private const val MAX_SHARE_RESIZED = 0.50f
+
+internal fun keyboardSizing(
+    screenWidthDp: Float,
+    screenHeightDp: Float,
+    fontScale: Float,
+    heightScale: Float = 1f,
+): KeyboardSizing {
     val isLandscape = screenWidthDp > screenHeightDp
     val preferredRow = ROW_SHARE_OF_NARROW_SIDE * minOf(screenWidthDp, screenHeightDp)
     val maxShare = if (isLandscape) MAX_SHARE_LANDSCAPE else MAX_SHARE_PORTRAIT
     val cappedRow = (maxShare * screenHeightDp - TOOLBAR_HEIGHT_DP - KEY_AREA_PADDING_DP) / KEY_ROWS
-    val row = minOf(preferredRow, cappedRow, MAX_ROW_HEIGHT_DP).coerceAtLeast(MIN_ROW_HEIGHT_DP)
+    val base = minOf(preferredRow, cappedRow, MAX_ROW_HEIGHT_DP).coerceAtLeast(MIN_ROW_HEIGHT_DP)
+    // The user's height step scales the row; a taller keyboard may use up to half the screen.
+    val resizedCap = (MAX_SHARE_RESIZED * screenHeightDp - TOOLBAR_HEIGHT_DP - KEY_AREA_PADDING_DP) / KEY_ROWS
+    val row = if (heightScale == 1f) {
+        base
+    } else {
+        minOf(base * heightScale, maxOf(base, resizedCap)).coerceAtLeast(MIN_ROW_HEIGHT_DP * 0.8f)
+    }
     return KeyboardSizing(rowHeightDp = row, labelFontScale = minOf(fontScale, MAX_LABEL_FONT_SCALE))
 }
 
@@ -70,13 +85,14 @@ internal val LocalKeyboardSizing = staticCompositionLocalOf {
 
 /** The sizing for the current configuration; the IME recreates its view on rotation. */
 @Composable
-internal fun rememberKeyboardSizing(): KeyboardSizing {
+internal fun rememberKeyboardSizing(heightScale: Float = 1f): KeyboardSizing {
     val configuration = LocalConfiguration.current
-    return remember(configuration.screenWidthDp, configuration.screenHeightDp, configuration.fontScale) {
+    return remember(configuration.screenWidthDp, configuration.screenHeightDp, configuration.fontScale, heightScale) {
         keyboardSizing(
             screenWidthDp = configuration.screenWidthDp.toFloat(),
             screenHeightDp = configuration.screenHeightDp.toFloat(),
             fontScale = configuration.fontScale,
+            heightScale = heightScale,
         )
     }
 }

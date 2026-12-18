@@ -11,7 +11,6 @@ import androidx.compose.ui.unit.dp
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.ime.model.KeyDefinition
 import dev.pivisolutions.dictus.ime.model.KeyType
-import dev.pivisolutions.dictus.ime.model.KeyboardLayouts
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -19,7 +18,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * A spacer on row 3 of the numbers page types nothing and plays nothing, as on iOS, where
+ * A spacer on a row types nothing and plays nothing, as on iOS, where
  * `DictusKeyboardBridge` ignores a `.spacer` trigger and `KeySoundPolicy` gives it no sound.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -33,7 +32,7 @@ class KeyRowSpacerTest {
     fun `tap on a spacer types nothing and plays nothing`() {
         setRow()
 
-        // Leading spacer: after the 1.5-unit #+= key and one gap, half of its 0.5 unit.
+        // The spacer: after the 1.5-unit key and one gap, half of its 0.5 unit.
         tapAt(keysBefore = 1, unitsBefore = 1.5f + 0.25f)
 
         assertEquals(emptyList<KeyDefinition>(), pressed)
@@ -44,7 +43,7 @@ class KeyRowSpacerTest {
     fun `tap next to the spacer reaches the period key`() {
         setRow()
 
-        // Period key: after #+=, the spacer and two gaps, half of its 1.2 units.
+        // Period key: after the first key, the spacer and two gaps, half of its 1.2 units.
         tapAt(keysBefore = 2, unitsBefore = 1.5f + 0.5f + 0.6f)
 
         assertEquals(listOf("."), pressed.map { it.output })
@@ -55,7 +54,11 @@ class KeyRowSpacerTest {
         composeRule.setContent {
             DictusTheme {
                 KeyRow(
-                    keys = KeyboardLayouts.numbersRows[2],
+                    keys = listOf(
+                        KeyDefinition("x", widthMultiplier = 1.5f),
+                        KeyDefinition("", output = "", type = KeyType.SPACER, widthMultiplier = 0.5f),
+                        KeyDefinition(".", output = ".", widthMultiplier = 1.2f),
+                    ),
                     isShifted = false,
                     onKeyPress = { pressed += it },
                     onAccentSelected = {},
@@ -69,11 +72,11 @@ class KeyRowSpacerTest {
     /**
      * Taps the row at the point that sits [unitsBefore] width units and [keysBefore] 4 dp gaps
      * from its 2 dp start padding. The row's 10 units share its width minus the padding (2 x 2 dp)
-     * and the 8 gaps between its 9 items, which is how KeyRow weighs them.
+     * and the 2 gaps between its 3 items, which is how KeyRow weighs them.
      */
     private fun tapAt(keysBefore: Int, unitsBefore: Float) {
         composeRule.onNodeWithTag(ROW_TAG).performTouchInput {
-            val unit = (width - (4 + 8 * 4).dp.toPx()) / 10f
+            val unit = (width - (4 + 2 * 4).dp.toPx()) / 3.2f
             val x = 2.dp.toPx() + keysBefore * 4.dp.toPx() + unitsBefore * unit
             click(Offset(x, height / 2f))
         }

@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import dev.pivisolutions.dictus.core.preferences.KeyboardHeight
 import dev.pivisolutions.dictus.BuildConfig
 import dev.pivisolutions.dictus.R
 import dev.pivisolutions.dictus.core.logging.TimberSetup
@@ -114,6 +115,7 @@ fun SettingsScreen(
     val language by viewModel.language.collectAsState()
     val activeModel by viewModel.activeModel.collectAsState()
     val keyboardLanguage by viewModel.keyboardLanguage.collectAsState()
+    val keyboardHeight by viewModel.keyboardHeight.collectAsState()
     val suggestionsEnabled by viewModel.suggestionsEnabled.collectAsState()
     val autocorrectEnabled by viewModel.autocorrectEnabled.collectAsState()
     val pasteOfferEnabled by viewModel.pasteOfferEnabled.collectAsState()
@@ -246,6 +248,19 @@ fun SettingsScreen(
                 options = keyboardLanguageOptions(),
                 selected = keyboardLanguage,
                 onSelect = { viewModel.setKeyboardLanguage(it) },
+            )
+            SettingDivider()
+            SettingMenuRow(
+                label = stringResource(R.string.settings_keyboard_height),
+                options = listOf(
+                    KeyboardHeight.EXTRA_SHORT to stringResource(R.string.settings_keyboard_height_extra_short),
+                    KeyboardHeight.SHORT to stringResource(R.string.settings_keyboard_height_short),
+                    KeyboardHeight.NORMAL to stringResource(R.string.settings_keyboard_height_normal),
+                    KeyboardHeight.TALL to stringResource(R.string.settings_keyboard_height_tall),
+                    KeyboardHeight.EXTRA_TALL to stringResource(R.string.settings_keyboard_height_extra_tall),
+                ),
+                selected = keyboardHeight,
+                onSelect = { viewModel.setKeyboardHeight(it) },
             )
             SettingDivider()
             SettingToggleRow(

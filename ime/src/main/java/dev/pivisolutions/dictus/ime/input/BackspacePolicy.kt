@@ -11,9 +11,21 @@ enum class BackspaceDeletion {
 }
 
 object BackspaceRepeatPolicy {
+    /** Gboard (and AOSP LatinIME) start repeating after 400 ms. */
     const val INITIAL_DELAY_MS = 400L
-    const val REPEAT_INTERVAL_MS = 100L
-    const val CHARACTER_COMMAND_LIMIT = 10
+
+    /** One character every 50 ms, as AOSP's `config_key_repeat_interval`. */
+    const val REPEAT_INTERVAL_MS = 50L
+
+    /** Whole words go slower than characters: a word is a bigger step. */
+    const val WORD_REPEAT_INTERVAL_MS = 150L
+    const val CHARACTER_COMMAND_LIMIT = 25
+
+    /** The pause after command [commandIndex] (1 is the first, on touch-down). */
+    fun intervalAfter(commandIndex: Int): Long = when (deletionFor(commandIndex + 1)) {
+        BackspaceDeletion.CHARACTER -> REPEAT_INTERVAL_MS
+        BackspaceDeletion.WORD -> WORD_REPEAT_INTERVAL_MS
+    }
 
     fun deletionFor(commandIndex: Int): BackspaceDeletion {
         require(commandIndex > 0) { "commandIndex must be positive" }

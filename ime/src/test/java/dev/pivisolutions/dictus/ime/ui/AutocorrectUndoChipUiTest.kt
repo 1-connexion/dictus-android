@@ -121,7 +121,6 @@ class AutocorrectUndoChipUiTest {
             view = LocalView.current
             DictusTheme {
                 KeyboardToolbar(
-                    onCycleLanguage = {},
                     onOpenSettings = {},
                     currentWord = this.currentWord,
                     suggestions = this.suggestions,

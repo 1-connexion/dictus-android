@@ -10,7 +10,7 @@ class LanguageProfileTest {
 
     @Test
     fun `supported languages bind one-to-one in toolbar cycle order`() {
-        assertEquals(listOf("fr", "en", "es", "de"), SupportedLanguage.entries.map { it.code })
+        assertEquals(listOf("fr", "en", "es", "de", "ru"), SupportedLanguage.entries.map { it.code })
         assertSame(frenchLanguageProfile, SupportedLanguage.FRENCH.profile)
         assertSame(englishLanguageProfile, SupportedLanguage.ENGLISH.profile)
         assertSame(spanishLanguageProfile, SupportedLanguage.SPANISH.profile)
@@ -38,7 +38,8 @@ class LanguageProfileTest {
         assertEquals(SupportedLanguage.ENGLISH, SupportedLanguage.FRENCH.next())
         assertEquals(SupportedLanguage.SPANISH, SupportedLanguage.ENGLISH.next())
         assertEquals(SupportedLanguage.GERMAN, SupportedLanguage.SPANISH.next())
-        assertEquals(SupportedLanguage.FRENCH, SupportedLanguage.GERMAN.next())
+        assertEquals(SupportedLanguage.RUSSIAN, SupportedLanguage.GERMAN.next())
+        assertEquals(SupportedLanguage.FRENCH, SupportedLanguage.RUSSIAN.next())
     }
 
     @Test
@@ -154,7 +155,7 @@ class LanguageProfileTest {
         assertTrue(spanishLanguageProfile.collapseRules.isEmpty())
         assertTrue(spanishLanguageProfile.seedBigrams.isEmpty())
 
-        assertEquals(listOf("fr", "en", "es", "de"), SupportedLanguage.entries.map { it.code })
+        assertEquals(listOf("fr", "en", "es", "de", "ru"), SupportedLanguage.entries.map { it.code })
         assertEquals(SupportedLanguage.SPANISH, SupportedLanguage.fromCodeOrDefault("es"))
     }
 
