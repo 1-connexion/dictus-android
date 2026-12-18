@@ -1,5 +1,6 @@
 package dev.pivisolutions.dictus.ime.ui
 
+import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.ime.input.DeleteSwipeMove
 import dev.pivisolutions.dictus.ime.input.DeleteWordSwipe
 import androidx.compose.foundation.layout.Arrangement
@@ -55,7 +56,7 @@ fun KeyRow(
     labelsVisible: Boolean = true,
     onTrackpadActiveChange: (Boolean) -> Unit = {},
     onTrackpadMove: (Int) -> Unit = {},
-    onLanguageSwipe: (Int) -> Unit = {},
+    onLanguageSelected: (SupportedLanguage) -> Unit = {},
     frenchAdaptiveKeyState: FrenchAdaptiveKey.State = FrenchAdaptiveKey.DEFAULT,
     onFrenchAdaptiveVariant: (String) -> Unit = {},
     rowIndex: Int = 0,
@@ -129,7 +130,7 @@ fun KeyRow(
                 labelsVisible = labelsVisible,
                 onTrackpadActiveChange = onTrackpadActiveChange,
                 onTrackpadMove = onTrackpadMove,
-                onLanguageSwipe = onLanguageSwipe,
+                onLanguageSelected = onLanguageSelected,
                 touchArea = keyTouchArea(density, keyIndex, keys.size, rowIndex, rowCount),
                 returnKeyRole = returnKeyRole,
                 onSwipedWord = onSwipedWord,

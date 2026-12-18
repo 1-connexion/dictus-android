@@ -139,6 +139,7 @@ import dev.pivisolutions.dictus.ime.language.KeyboardLayout
 import dev.pivisolutions.dictus.ime.language.KeyboardPreferenceResolver
 import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.ime.language.cycleKeyboardLanguage
+import dev.pivisolutions.dictus.ime.language.selectKeyboardLanguage
 import dev.pivisolutions.dictus.core.preferences.KeyboardHeight
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -1471,15 +1472,13 @@ class DictusImeService : LifecycleInputMethodService() {
                 as android.view.inputmethod.InputMethodManager
             imm.showInputMethodPicker()
         }
-        // Space-bar swipe (Gboard): [steps] > 0 goes to the next language, < 0 to the previous.
-        val swipeKeyboardLanguage = { steps: Int ->
+        // Held space bar (Gboard): the language picked in its popup.
+        val selectLanguage = { language: SupportedLanguage ->
             autocorrectCoordinator.onOtherInput()
             clearSuggestionState()
             dictionaryEngine.invalidateSuggestions()
             bindingScope.launch {
-                repeat(kotlin.math.abs(steps)) {
-                    cycleKeyboardLanguage(entryPoint.dataStore(), backwards = steps < 0)
-                }
+                selectKeyboardLanguage(entryPoint.dataStore(), language)
             }
             Unit
         }
@@ -1558,7 +1557,7 @@ class DictusImeService : LifecycleInputMethodService() {
                     onDeleteSwipeEnd = { endDeleteSwipe() },
                     onSendReturn = { sendReturnKey() },
                     languageProfile = activeLanguage.profile,
-                    onLanguageSwipe = swipeKeyboardLanguage,
+                    onLanguageSelected = selectLanguage,
                     onOpenSettings = openDictusSettings,
                     onMicTap = gatedMicTap,
                     isMicEnabled = !appDictationActive,
