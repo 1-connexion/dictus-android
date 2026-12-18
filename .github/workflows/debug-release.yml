@@ -1,10 +1,10 @@
 name: Debug Release
 
-# Builds the debug APK on every push to gboard-layout and publishes it as a
+# Builds the debug APK on every push to slim and publishes it as a
 # GitHub Release, so it can be downloaded directly (also from the GitHub app).
 on:
   push:
-    branches: [ gboard-layout ]
+    branches: [ slim ]
   workflow_dispatch:
 
 permissions:
@@ -30,17 +30,17 @@ jobs:
         env:
           # Rises with every build so a newer APK always counts as an update.
           VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: 1.0.0-gboard.${{ github.run_number }}
+          VERSION_NAME: 1.0.0-slim.${{ github.run_number }}
         run: ./gradlew assembleDebug
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk dictus-gboard-debug.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk dictus-slim-debug.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: gboard-build-${{ github.run_number }}
-          name: Gboard layout build ${{ github.run_number }}
+          tag_name: slim-build-${{ github.run_number }}
+          name: Slim build ${{ github.run_number }} (arm64 only)
           prerelease: true
-          body: Debug build signed with a fixed test key of the Gboard-style keyboard layout, for testing only.
-          files: dictus-gboard-debug.apk
+          body: Debug build signed with a fixed test key of the Gboard-style keyboard, arm64-v8a only (64-bit phones), same test key as the gboard builds. For testing only.
+          files: dictus-slim-debug.apk

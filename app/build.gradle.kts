@@ -215,6 +215,8 @@ android {
 
     defaultConfig {
         applicationId = "dev.pivisolutions.dictus"
+        // slim: 64-bit ARM phones only. Also drops the 32-bit libraries of prebuilt AARs.
+        ndk { abiFilters += "arm64-v8a" }
         minSdk = 29
         targetSdk = 36
         // versionCode and versionName come from git tags, see appVersionName above (#165).
