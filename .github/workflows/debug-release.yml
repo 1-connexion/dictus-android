@@ -26,21 +26,26 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Assemble debug APK
+      - name: Assemble release APK
         env:
           # Rises with every build so a newer APK always counts as an update.
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: 1.0.0-slim.${{ github.run_number }}
-        run: ./gradlew assembleDebug
+          # Release signing reads these; the fixed fork key keeps updates over earlier builds working.
+          SIGNING_KEYSTORE_PATH: ${{ github.workspace }}/app/fork-debug.p12
+          SIGNING_STORE_PASSWORD: android
+          SIGNING_KEY_ALIAS: forkdebug
+          SIGNING_KEY_PASSWORD: android
+        run: ./gradlew assembleRelease
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk dictus-slim-debug.apk
+        run: cp app/build/outputs/apk/release/app-release.apk dictus-slim.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: slim-build-${{ github.run_number }}
-          name: Slim build ${{ github.run_number }} (arm64 only)
+          name: Slim release ${{ github.run_number }} (arm64 only)
           prerelease: true
-          body: Debug build signed with a fixed test key of the Gboard-style keyboard, arm64-v8a only (64-bit phones), same test key as the gboard builds. For testing only.
-          files: dictus-slim-debug.apk
+          body: Release build (not debuggable, optimized) of the Gboard-style keyboard, arm64-v8a only (64-bit phones), signed with the same personal key as the earlier builds.
+          files: dictus-slim.apk
